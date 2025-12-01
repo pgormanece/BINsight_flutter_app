@@ -36,7 +36,7 @@ class MyApp extends StatelessWidget {
         colorSchemeSeed: const Color(0xFF007ACC), // VS Code blue
         brightness: Brightness.light,
         scaffoldBackgroundColor: const Color(0xFFF5F5F0), // Light beige
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           elevation: 2,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           color: Colors.white,
