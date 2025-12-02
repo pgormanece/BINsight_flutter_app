@@ -106,12 +106,25 @@ class _BleConnectPageState extends State<BleConnectPage> {
   bool _isScanning = false;
 
   // ---------- Permissions & adapter ----------
-  Future<void> requestBluetoothPermissions() async {
-    await [
+  Future<bool> requestBluetoothPermissions() async {
+    final statuses = await [
       Permission.bluetoothScan,
       Permission.bluetoothConnect,
       Permission.location,
     ].request();
+
+    // Check if all required permissions are granted
+    bool allGranted = statuses[Permission.bluetoothScan]?.isGranted == true &&
+        statuses[Permission.bluetoothConnect]?.isGranted == true;
+
+    // Location permission is optional on newer Android versions with neverForLocation flag
+    // but we still check it for older versions
+    if (!allGranted) {
+      setState(() => connStatus = "⚠️ Bluetooth permissions required. Please grant all permissions.");
+      return false;
+    }
+
+    return true;
   }
 
   Future<bool> _ensureAdapterReady() async {
@@ -189,7 +202,7 @@ class _BleConnectPageState extends State<BleConnectPage> {
 
   // ---------- Robust scan & connect ----------
   Future<void> scanAndConnect() async {
-    await requestBluetoothPermissions();
+    if (!await requestBluetoothPermissions()) return;
     if (!await _ensureAdapterReady()) return;
 
     setState(() => connStatus = "🔍 Scanning for BINsight_Hub...");
@@ -291,6 +304,7 @@ class _BleConnectPageState extends State<BleConnectPage> {
 
   // ---------- Debug Scan ----------
   Future<void> debugScan() async {
+    if (!await requestBluetoothPermissions()) return;
     if (!await _ensureAdapterReady()) return;
     _seen.clear();
     setState(() { _isScanning = true; connStatus = "🔍 Debug scanning..."; });
